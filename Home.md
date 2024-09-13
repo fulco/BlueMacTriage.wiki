@@ -1,184 +1,259 @@
-Certainly! Below is a detailed WIKI article for the "BlueMacTriage" project on GitHub.
-
----
-
 # BlueMacTriage Wiki
 
 Welcome to the **BlueMacTriage** wiki! This project contains a comprehensive Mac forensics triage bash script, `macTriage.sh`, designed for Intel-based Macs. The script helps gather essential forensic data from a suspect system, aiding in initial forensic investigations.
 
+---
+
 ## Table of Contents
 
-- [Overview](#overview)
+- [Introduction](#introduction)
 - [Features](#features)
-- [Installation](#installation)
+- [Prerequisites](#prerequisites)
 - [Usage](#usage)
-- [Script Details](#script-details)
+- [Script Overview](#script-overview)
+  - [System Information Collection](#system-information-collection)
+  - [User Information Collection](#user-information-collection)
+  - [Process and Network Information Collection](#process-and-network-information-collection)
+  - [Installed Applications Collection](#installed-applications-collection)
+  - [System Logs Collection](#system-logs-collection)
+  - [Browser History Collection](#browser-history-collection)
+  - [Persistence Mechanisms Collection](#persistence-mechanisms-collection)
+  - [Network Configurations Collection](#network-configurations-collection)
+  - [Disk and File System Information Collection](#disk-and-file-system-information-collection)
+  - [Security Settings Collection](#security-settings-collection)
+  - [Clipboard Data Capture](#clipboard-data-capture)
+  - [Binary Hashing](#binary-hashing)
+- [Error Handling](#error-handling)
 - [Output](#output)
+- [Cleanup](#cleanup)
+- [Changes and Optimizations](#changes-and-optimizations)
 - [Contributing](#contributing)
 - [License](#license)
-- [Contact](#contact)
 
-## Overview
+---
 
-**BlueMacTriage** is a forensic triage tool that collects a variety of information from a macOS system. It is useful for incident responders, forensic analysts, and security professionals who need to quickly gather preliminary data for further analysis.
+## Introduction
+
+In the realm of incident response and digital forensics, timely and comprehensive data collection is crucial. This script automates the process of gathering essential forensic data from macOS systems, aiding investigators in analyzing system states, user activities, network configurations, and more.
 
 ## Features
 
-The `macTriage.sh` script includes the following features:
+- Collects detailed system, hardware, and network information.
+- Gathers user and group details, including per-user information.
+- Retrieves running processes and open network connections.
+- Captures installed applications and system logs.
+- Collects browser history from Safari, Chrome, and Firefox for all users.
+- Gathers persistence mechanisms like launch agents and cron jobs.
+- Retrieves detailed network configurations, including DNS and proxy settings.
+- Collects disk usage and disk information.
+- Captures security settings like SIP, FileVault, and Gatekeeper statuses.
+- Captures clipboard data (if available).
+- Hashes important binaries and system files for integrity verification.
+- Implements robust error handling and logs any issues encountered.
+- Compresses collected data into a zip archive for easy transfer.
 
-- Collects detailed system information
-- Gathers user and group information
-- Captures running processes and network connections
-- Lists installed applications
-- Collects system logs
-- Retrieves browser history (Safari, Chrome, Firefox)
-- Identifies persistence mechanisms (LaunchDaemons, LaunchAgents, cron jobs)
-- Captures detailed network configurations
-- Gathers disk and file system information
-- Checks security settings (SIP, FileVault, Gatekeeper)
-- Captures clipboard data
-- Hashes important binaries and system files
-- Zips the collected data and cleans up the temporary directory
+## Prerequisites
 
-## Installation
-
-### Prerequisites
-
-- Ensure you have `git` installed on your system to clone the repository.
-- You need root privileges to run the script as it requires access to system files and logs.
-
-### Steps
-
-1. Clone the repository:
-
-    ```bash
-    git clone https://github.com/fulco/BlueMacTriage.git
-    ```
-
-2. Navigate to the repository directory:
-
-    ```bash
-    cd BlueMacTriage
-    ```
-
-3. Make the script executable:
-
-    ```bash
-    chmod +x macTriage.sh
-    ```
+- **Root Privileges**: The script must be run as the root user to access all necessary files and commands.
+- **Bash Shell**: The script is written in Bash and requires a Bash-compatible shell.
+- **Required Commands**: The script uses several built-in macOS commands. While most are standard, ensure the following are available:
+  - `system_profiler`
+  - `dscl`
+  - `ps`
+  - `lsof` (optional)
+  - `netstat`
+  - `ifconfig`
+  - `scutil`
+  - `diskutil`
+  - `csrutil`
+  - `fdesetup`
+  - `spctl`
+  - `pbpaste` (optional)
+  - `md5`
+  - `zip`
 
 ## Usage
 
-Run the script with root privileges to ensure it can access all necessary system files and logs:
+1. **Download the Script**:
 
-```bash
-sudo ./macTriage.sh
-```
+   Clone the repository or download the script directly.
 
-The script will create a directory in `/tmp` with the collected forensic data. The directory name will include the date and time the script was run, for example: `/tmp/mac_forensics_(date +%Y%m%d_%H%M%S)`.
+   ```bash
+   git clone https://github.com/your-repo/mac-forensic-triage.git
+   ```
 
-Once the data is collected, the script will zip the directory and save it as `/tmp/mac_forensics_(date +%Y%m%d_%H%M%S).zip`. The temporary directory will then be cleaned up.
+2. **Navigate to the Script Directory**:
 
-## Script Details
+   ```bash
+   cd mac-forensic-triage
+   ```
 
-### Main Functions
+3. **Make the Script Executable**:
 
-#### collect_system_info
+   ```bash
+   chmod +x mac_forensic_triage.sh
+   ```
 
-Collects detailed system information using `system_profiler` and `uname`.
+4. **Run the Script as Root**:
 
-#### collect_user_info
+   ```bash
+   sudo ./mac_forensic_triage.sh
+   ```
 
-Gathers user and group information using `dscl`.
+5. **Monitor Execution**:
 
-#### collect_processes_network
+   - The script outputs progress to the console.
+   - Errors are logged to an `error.log` file in the output directory.
 
-Captures running processes and open network connections using `ps`, `lsof`, and `netstat`.
+6. **Retrieve Collected Data**:
 
-#### collect_installed_apps
+   - Upon completion, the script saves all collected data in a timestamped directory under `/tmp` and creates a zip archive in the user's home directory.
 
-Lists installed applications from the `/Applications` directory.
+## Script Overview
 
-#### collect_system_logs
+### System Information Collection
 
-Collects various system logs including system, kernel, install, application firewall, and secure logs.
+- **System Profiler Data**: Collects software, hardware, and network data using `system_profiler`.
+- **Kernel Information**: Captures kernel details with `uname -a`.
 
-#### collect_browser_history
+### User Information Collection
 
-Retrieves browser history from Safari, Chrome, and Firefox.
+- **User List**: Retrieves a list of all users using `dscl`.
+- **Group List**: Retrieves all groups.
+- **Per-User Details**: Reads detailed information for each user.
 
-#### collect_persistence_mechanisms
+### Process and Network Information Collection
 
-Identifies common persistence mechanisms like LaunchDaemons, LaunchAgents, and cron jobs.
+- **Running Processes**: Captures all running processes with `ps aux`.
+- **Open Files**: Lists open files using `lsof` (if available).
+- **Network Connections**: Captures active network connections with `netstat -an`.
 
-#### collect_network_configurations
+### Installed Applications Collection
 
-Captures detailed network configurations, DNS settings, and proxy configurations.
+- **Applications Directory**: Lists all applications in `/Applications`.
 
-#### collect_disk_info
+### System Logs Collection
 
-Gathers disk usage, mounted volumes, and detailed disk information.
+- **Critical Logs**: Copies important system logs, including system, kernel, install, firewall, and secure logs.
 
-#### collect_security_settings
+### Browser History Collection
 
-Checks the status of System Integrity Protection (SIP), FileVault, and Gatekeeper.
+- **All Users**: Loops over all user accounts to collect browser history.
+- **Safari, Chrome, Firefox**: Copies relevant directories from user libraries.
 
-#### capture_clipboard_data
+### Persistence Mechanisms Collection
 
-Captures the current contents of the clipboard.
+- **Launch Daemons and Agents**: Lists contents of `/Library/LaunchDaemons` and `/Library/LaunchAgents`.
+- **Cron Jobs**: Retrieves user crontab entries and lists cron directories.
 
-#### hash_binaries
+### Network Configurations Collection
 
-Hashes important binaries and system files to detect tampering.
+- **Interface Configurations**: Captures network interface details with `ifconfig -a`.
+- **DNS and Proxy Settings**: Retrieves DNS and proxy configurations using `scutil`.
 
-### Zipping and Cleanup
+### Disk and File System Information Collection
 
-The script zips the collected data and removes the temporary directory:
+- **Disk Usage**: Captures disk usage statistics with `df -h`.
+- **Disk List and Info**: Lists all disks and detailed information using `diskutil`.
+
+### Security Settings Collection
+
+- **System Integrity Protection (SIP)**: Checks SIP status with `csrutil status`.
+- **FileVault**: Checks FileVault encryption status with `fdesetup status`.
+- **Gatekeeper**: Retrieves Gatekeeper status with `spctl --status`.
+
+### Clipboard Data Capture
+
+- **Clipboard Content**: Captures current clipboard data using `pbpaste` (if available).
+
+### Binary Hashing
+
+- **Hashing System Binaries**: Computes MD5 hashes for binaries in `/bin`, `/sbin`, `/usr/bin`, and `/usr/sbin`.
+
+## Error Handling
+
+- **Error Log**: All errors encountered during execution are recorded in an `error.log` file within the output directory.
+- **Command Availability Checks**: The script checks if critical commands are available before executing them.
+- **File and Directory Checks**: Verifies the existence of files and directories before attempting to access them.
+- **User Existence Checks**: Confirms user home directories exist before collecting user-specific data.
+- **Final Error Notification**: Informs the user if any errors were encountered during execution.
 
 ## Output
 
-The script collects and stores data in the following files within the output directory:
+- **Output Directory**: All collected data is stored in a timestamped directory under `/tmp`, e.g., `/tmp/mac_forensics_YYYYMMDD_HHMMSS`.
+- **Error Log**: An `error.log` file in the output directory contains any errors that occurred.
+- **Compressed Archive**: A zip archive of the output directory is saved in the user's home directory, e.g., `~/mac_forensics_YYYYMMDD_HHMMSS.zip`.
 
-- `system_info.txt`: Detailed system information
-- `users.txt`: List of users
-- `groups.txt`: List of groups
-- `user_details.txt`: Detailed information for each user
-- `processes.txt`: List of running processes
-- `open_files.txt`: List of open files
-- `network_connections.txt`: Network connections
-- `installed_apps.txt`: List of installed applications
-- `system.log`: System log
-- `kernel.log`: Kernel log
-- `install.log`: Install log
-- `appfirewall.log`: Application firewall log
-- `secure.log`: Secure log
-- `Safari_History`: Safari history files
-- `Chrome_History`: Chrome history files
-- `Firefox_History`: Firefox history files
-- `launchdaemons.txt`: List of LaunchDaemons
-- `launchagents.txt`: List of LaunchAgents
-- `crontab.txt`: User's crontab
-- `cronjobs.txt`: List of cron jobs
-- `network_config.txt`: Network configuration
-- `dns_config.txt`: DNS configuration
-- `proxy_config.txt`: Proxy configuration
-- `disk_usage.txt`: Disk usage
-- `disk_list.txt`: List of disks
-- `disk_info.txt`: Detailed disk information
-- `sip_status.txt`: System Integrity Protection status
-- `filevault_status.txt`: FileVault status
-- `gatekeeper_status.txt`: Gatekeeper status
-- `clipboard.txt`: Clipboard data
-- `bin_hashes.txt`: Hashes of important binaries
+## Cleanup
+
+- **Automatic Cleanup**: After successful zipping, the script removes the temporary output directory to save space.
+- **Failure Handling**: If the zip archive creation fails, the script retains the output directory for inspection.
+
+## Changes and Optimizations
+
+1. **Error Handling Enhancements**:
+   - Implemented an `ERROR_LOG` to capture all errors.
+   - Introduced a `log_error` function for consistent error reporting.
+   - Redirected command errors to the error log.
+
+2. **User Data Collection Improvements**:
+   - Modified the script to collect data for all users, not just the current user.
+   - Excluded system users by filtering out usernames starting with an underscore.
+
+3. **Command Availability Checks**:
+   - Added checks to ensure commands like `lsof` and `pbpaste` are available.
+   - Logged appropriate error messages if commands are missing.
+
+4. **File and Directory Validation**:
+   - Checked for the existence of files and directories before accessing them.
+   - Logged errors when expected files or directories are not found.
+
+5. **Optimized Hashing Process**:
+   - Combined hashing of binaries into a single command for efficiency.
+   - Suppressed errors during hashing to avoid cluttering logs.
+
+6. **Logging Enhancements**:
+   - Used `tee -a` in the `log_error` function to display errors on the console and write them to the log.
+   - Suppressed unnecessary output from the `zip` command.
+
+7. **Script Maintenance**:
+   - Improved code readability with consistent formatting.
+   - Updated the script version to reflect changes.
 
 ## Contributing
 
-Contributions are welcome! Please fork the repository and submit a pull request for any improvements or additional features.
+Contributions are welcome! Please follow these steps:
+
+1. **Fork the Repository**: Click on the 'Fork' button to create your own copy.
+
+2. **Clone the Fork**:
+
+   ```bash
+   git clone https://github.com/your-username/mac-forensic-triage.git
+   ```
+
+3. **Create a New Branch**:
+
+   ```bash
+   git checkout -b feature/your-feature-name
+   ```
+
+4. **Make Changes**: Implement your enhancements or fixes.
+
+5. **Commit Changes**:
+
+   ```bash
+   git commit -am 'Add new feature'
+   ```
+
+6. **Push to the Branch**:
+
+   ```bash
+   git push origin feature/your-feature-name
+   ```
+
+7. **Submit a Pull Request**: Open a pull request to merge your changes into the main repository.
 
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
-
-## Contact
-
-For any questions or feedback, please reach out to Fulco at security@fulco.net.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
